@@ -1,0 +1,38 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fur",
+  "account_id": "ee318d1dc5898a5708e09ac77d15c014",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-29",
+  // The pages, scripts and model files. The Worker runs first so /api/* never falls through to a file and every
+  // response gets the security headers.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fur",
+      // No database_id yet: the remote database is created on first deploy (or by `wrangler d1 create fur`),
+      // and its id goes here.
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Writes per client address: new pets and gifts. 60 is one minute.
+  "ratelimits": [
+    { "name": "PET_LIMIT", "namespace_id": "4101", "simple": { "limit": 3, "period": 60 } },
+    { "name": "GIFT_LIMIT", "namespace_id": "4102", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "vars": {
+    // Turnstile's public site key. This is Cloudflare's always-pass test key: replace it with the real widget's key
+    // before the site is public, or Turnstile stops nothing.
+    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA"
+  },
+  // Secrets (wrangler secret put …): TURNSTILE_SECRET (the widget's secret key). Locally they live in .dev.vars.
+  "routes": [{ "pattern": "fur.neutrontech.ai", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true }
+}

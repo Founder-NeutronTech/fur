@@ -1,0 +1,8 @@
+# Competition data may not be redistributed (competition rule B4b): it never enters this repository.
+data/
+node_modules/
+.venv/
+.wrangler/
+.dev.vars
+.DS_Store
+notebook/.ipynb_checkpoints/

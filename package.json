@@ -1,0 +1,24 @@
+{
+  "name": "fur",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "test": "node scripts/parity.test.mjs && node scripts/validate.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "types": "wrangler types",
+    "check": "wrangler deploy --dry-run --outdir .wrangler/build",
+    "db:migrate:local": "wrangler d1 migrations apply fur --local",
+    "db:migrate:remote": "wrangler d1 migrations apply fur --remote",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "wrangler": "4.170.0"
+  },
+  "allowScripts": {
+    "workerd@1.20261129.1": true,
+    "esbuild@0.28.2": true
+  }
+}
