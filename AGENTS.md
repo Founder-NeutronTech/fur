@@ -1,5 +1,7 @@
 # Fur: the rules
 
+Start with HANDOFF.md: current state, the UAT plan for the next session, and what is left before the deadline.
+
 - **Competition data never enters this repository or the live site.** Not rows, not photos, not derived tables of
   them. The site ships trained model files only. `data/` is ignored for this reason. Demo photos on the live site
   must be the owner's own or openly licensed, never competition photos.
