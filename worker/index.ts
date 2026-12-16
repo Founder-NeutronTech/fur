@@ -19,9 +19,9 @@ type Row = Record<string, unknown>;
 
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'wasm-unsafe-eval' https://challenges.cloudflare.com",
+  "script-src 'self' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com",
   "frame-src https://challenges.cloudflare.com",
-  "connect-src 'self'",
+  "connect-src 'self' https://cloudflareinsights.com",
   "img-src 'self' blob: data:",
   "style-src 'self'",
   "font-src 'self'",
