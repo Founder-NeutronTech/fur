@@ -1,53 +1,69 @@
 # Fur
 
-Fur funds the pets that will wait longest. A shelter adds a pet; a model in the browser predicts how long it will stay
-in care, and that prediction sets its funding goal: expected days × the daily cost of care. Donors see pets ranked by
-the days of care still unfunded. Built for the [PetFinder.my AI Fur Good](https://www.kaggle.com/competitions/petfinder-ai-fur-good)
-hackathon; it runs at fur.neutrontech.ai.
+Verified rescue appeals, paid straight to the vet. A rescuer posts photos of an injured animal and the clinic's bill.
+A model on the phone checks every photo against every earlier appeal (reused, cropped or screenshotted photos are held
+for a person to review) and picks the clearest photo for the cover. The clinic confirms the bill, and only then can
+anyone give. Donors pay for a specific item, like a vaccination; the money settles the clinic's bill, so the rescuer
+never handles it. Built for the [PetFinder.my AI Fur Good](https://www.kaggle.com/competitions/petfinder-ai-fur-good)
+hackathon, for fur.neutrontech.ai.
 
-Every payment is simulated: no money moves.
+Every payment is simulated: no card is charged and no money moves. The clinics are fictional demo clinics.
 
 ## How it fits together
 
 | Path | What it is |
 | --- | --- |
-| `notebook/fur-models.ipynb` | Trains and validates the models, and exports `public/models/wait-model.json`. The same notebook is attached to the Kaggle writeup. |
-| `public/` | The pages, served as static files. `js/wait-model.js` evaluates the model in the browser. |
-| `worker/index.ts` | The API on Cloudflare Workers: Turnstile, rate limits, validation, gifts. It recomputes every prediction and never trusts a goal sent by the browser. |
-| `migrations/` | The D1 schema. |
-| `scripts/` | The checks `npm test` runs. |
+| `notebook/fur-models.ipynb` | Builds and validates the photo model (copy check and photo coach) and the gift-abuse model, and exports them to `public/models/`. The same notebook is attached to the Kaggle writeup. |
+| `public/` | The pages, served as static files. `js/photo-model.js` runs the photo model in the browser with onnxruntime-web. `js/rules.js` holds the limits and checks shared with the Worker. |
+| `worker/index.ts` | The API on Cloudflare Workers: Turnstile, rate limits, the copy check against D1, the clinic and review steps, gifts, photos in R2. |
+| `migrations/` | The D1 schema and the three demo clinics. |
+| `scripts/` | `vendor.mjs` copies onnxruntime-web and the fonts into `public/vendor/`; the `*.test.mjs` files are what `npm test` runs. |
+
+## Pages
+
+| Page | For |
+| --- | --- |
+| `/` | Donors: open appeals and how Fur works. |
+| `/post` | Rescuers: photos (checked on the phone), the story and the bill, then post. |
+| `/appeal?id=` | Donors: the appeal, what Fur checked, and giving by item. |
+| `/clinic` | Demo clinic console: confirm or decline bills, post recovery updates. |
+| `/review` | Demo review queue: held appeals beside the earlier photo they match. |
 
 ## Run it
 
-Node 20 or newer.
+Node 22 or newer.
 
 ```sh
 npm install
 npm run db:migrate:local
 npm run dev            # http://127.0.0.1:8787
-npm test               # model parity with the notebook, form validation
+npm test               # shared rules, photo model parity with the notebook, abuse score parity
 npm run typecheck
 ```
 
-`.dev.vars` holds the local secrets; copy `.dev.vars.example` and use Cloudflare's always-pass Turnstile test secret.
+`.dev.vars` holds the local secrets; copy `.dev.vars.example`, which uses Cloudflare's always-pass Turnstile test
+secret.
 
-## Retrain the model
+## Retrain the models
 
 The competition data is not in this repository and must not be (competition rule B4b). Accept the competition's rules
-on Kaggle, then:
+on Kaggle, download its data into `data/` and unzip it, then:
 
 ```sh
 uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python pandas numpy scikit-learn lightgbm kaggle nbformat nbclient ipykernel
-.venv/bin/kaggle competitions download -c petfinder-ai-fur-good -f petfinder-adoption-prediction/train/train.csv -p data
+uv pip install --python .venv/bin/python pandas numpy scikit-learn torch torchvision onnx onnxruntime onnxscript \
+  pillow imagehash matplotlib nbformat nbclient ipykernel
 ```
 
-Run `notebook/fur-models.ipynb` from the `notebook/` folder. On a Mac, LightGBM needs `brew install libomp`. On Kaggle
-the notebook finds the data under `/kaggle/input` and writes the model to `/kaggle/working`.
+Run `notebook/fur-models.ipynb` from the `notebook/` folder. It writes `public/models/` and the parity files in
+`scripts/`; run `npm test` afterwards. On Kaggle the notebook finds the data under `/kaggle/input` and writes to
+`/kaggle/working`.
 
 ## Deploy
 
 ```sh
+npx wrangler d1 create fur            # then put its database_id in wrangler.jsonc
+npx wrangler r2 bucket create fur-photos
 npx wrangler secret put TURNSTILE_SECRET
 npx wrangler secret put IP_SALT
 npm run db:migrate:remote
@@ -56,4 +72,5 @@ npm run deploy
 
 Before the first public deploy, replace `TURNSTILE_SITE_KEY` in `wrangler.jsonc` with a real widget's site key.
 
-MIT licence: see [LICENSE](LICENSE).
+MIT licence: see [LICENSE](LICENSE). onnxruntime-web (MIT) and the Fraunces and Inter fonts (SIL OFL) are copied into
+`public/vendor/` by `npm run vendor`, with their licences.

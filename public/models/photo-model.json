@@ -1,0 +1,81 @@
+{
+ "format": "fur-photo-model/1",
+ "input_size": 224,
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "dim": 256,
+ "copy_threshold": 0.7196,
+ "flags": [
+  "Subject Focus",
+  "Eyes",
+  "Face",
+  "Near",
+  "Action",
+  "Accessory",
+  "Group",
+  "Collage",
+  "Human",
+  "Occlusion",
+  "Info",
+  "Blur"
+ ],
+ "usable_flags": [
+  "Subject Focus",
+  "Eyes",
+  "Face",
+  "Near",
+  "Accessory",
+  "Group",
+  "Collage",
+  "Human",
+  "Occlusion",
+  "Info",
+  "Blur"
+ ],
+ "validation": {
+  "copy_found_at_threshold": {
+   "crop": 0.434,
+   "mirror": 0.998,
+   "recolour": 0.992,
+   "recompress": 0.976,
+   "screenshot": 0.622,
+   "crop + recolour + recompress": 0.274
+  },
+  "new_photos_held_by_mistake": 0.0052,
+  "pHash_new_photos_held_by_mistake": 0.0031,
+  "pHash_copy_found": {
+   "crop": 0.004,
+   "mirror": 0.0,
+   "recolour": 1.0,
+   "recompress": 1.0,
+   "screenshot": 0.018,
+   "crop + recolour + recompress": 0.004
+  },
+  "true_repeats_in_new_photos": 39,
+  "coach_rmse": 19.1,
+  "mean_rmse": 20.591,
+  "pairs_ordered": 0.6932,
+  "flag_auc": {
+   "Collage": 0.9761,
+   "Human": 0.9357,
+   "Near": 0.9338,
+   "Info": 0.9318,
+   "Occlusion": 0.9288,
+   "Group": 0.8987,
+   "Subject Focus": 0.8924,
+   "Face": 0.8576,
+   "Accessory": 0.8332,
+   "Blur": 0.8194,
+   "Eyes": 0.8012,
+   "Action": 0.6723
+  }
+ }
+}

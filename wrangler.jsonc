@@ -8,6 +8,7 @@
   // response gets the security headers.
   "assets": {
     "directory": "./public",
+    "not_found_handling": "404-page",
     "binding": "ASSETS",
     "run_worker_first": true
   },
@@ -20,10 +21,13 @@
       "migrations_dir": "migrations"
     }
   ],
-  // Writes per client address: new pets and gifts. 60 is one minute.
+  // Appeal photos and recovery-update photos.
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "fur-photos" }],
+  // Writes per client address, per minute: new appeals, gifts, and clinic or review actions.
   "ratelimits": [
-    { "name": "PET_LIMIT", "namespace_id": "4101", "simple": { "limit": 3, "period": 60 } },
-    { "name": "GIFT_LIMIT", "namespace_id": "4102", "simple": { "limit": 10, "period": 60 } }
+    { "name": "POST_LIMIT", "namespace_id": "4101", "simple": { "limit": 3, "period": 60 } },
+    { "name": "GIFT_LIMIT", "namespace_id": "4102", "simple": { "limit": 10, "period": 60 } },
+    { "name": "ACTION_LIMIT", "namespace_id": "4103", "simple": { "limit": 20, "period": 60 } }
   ],
   "vars": {
     // Turnstile's public site key. This is Cloudflare's always-pass test key: replace it with the real widget's key
