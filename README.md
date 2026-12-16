@@ -5,7 +5,7 @@ A model on the phone checks every photo against every earlier appeal (reused, cr
 for a person to review) and picks the clearest photo for the cover. The clinic confirms the bill, and only then can
 anyone give. Donors pay for a specific item, like a vaccination; the money settles the clinic's bill, so the rescuer
 never handles it. Built for the [PetFinder.my AI Fur Good](https://www.kaggle.com/competitions/petfinder-ai-fur-good)
-hackathon, for fur.neutrontech.ai.
+hackathon. Live at https://fur.neutrontech.ai.
 
 Every payment is simulated: no card is charged and no money moves. The clinics are fictional demo clinics.
 
@@ -61,16 +61,13 @@ Run `notebook/fur-models.ipynb` from the `notebook/` folder. It writes `public/m
 
 ## Deploy
 
+The D1 database, the R2 bucket and the Turnstile widget exist; their ids are in `wrangler.jsonc`. Secrets are set
+with `wrangler secret put TURNSTILE_SECRET` and `wrangler secret put IP_SALT`. Then:
+
 ```sh
-npx wrangler d1 create fur            # then put its database_id in wrangler.jsonc
-npx wrangler r2 bucket create fur-photos
-npx wrangler secret put TURNSTILE_SECRET
-npx wrangler secret put IP_SALT
 npm run db:migrate:remote
 npm run deploy
 ```
-
-Before the first public deploy, replace `TURNSTILE_SITE_KEY` in `wrangler.jsonc` with a real widget's site key.
 
 MIT licence: see [LICENSE](LICENSE). onnxruntime-web (MIT) and the Fraunces and Inter fonts (SIL OFL) are copied into
 `public/vendor/` by `npm run vendor`, with their licences.

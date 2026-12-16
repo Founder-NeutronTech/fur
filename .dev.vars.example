@@ -1,2 +1,5 @@
-TURNSTILE_SECRET=
-IP_SALT=
+# Local only. Copy to .dev.vars. These are Cloudflare's public always-pass Turnstile test keys.
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+# Any long random string.
+IP_SALT=change-me

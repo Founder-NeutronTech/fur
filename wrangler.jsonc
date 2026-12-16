@@ -16,8 +16,7 @@
     {
       "binding": "DB",
       "database_name": "fur",
-      // No database_id yet: the remote database is created on first deploy (or by `wrangler d1 create fur`),
-      // and its id goes here.
+      "database_id": "faea3675-1272-48b3-817a-8c07d5799b19",
       "migrations_dir": "migrations"
     }
   ],
@@ -30,9 +29,9 @@
     { "name": "ACTION_LIMIT", "namespace_id": "4103", "simple": { "limit": 20, "period": 60 } }
   ],
   "vars": {
-    // Turnstile's public site key. This is Cloudflare's always-pass test key: replace it with the real widget's key
-    // before the site is public, or Turnstile stops nothing.
-    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA"
+    // The public site key of the Turnstile widget for fur.neutrontech.ai. Local dev overrides it in .dev.vars with
+    // Cloudflare's always-pass test key, to match the test secret there.
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGx968gtE2n9CZ6S"
   },
   // Secrets (wrangler secret put …): TURNSTILE_SECRET (the widget's secret key). Locally they live in .dev.vars.
   "routes": [{ "pattern": "fur.neutrontech.ai", "custom_domain": true }],
