@@ -1,6 +1,6 @@
 # Fur: the rules
 
-Start with HANDOFF.md: current state, the UAT plan for the next session, and what is left before the deadline.
+Start with HANDOFF.md: current state and the order of work (UAT, then the GeM switch, then the rest of the submission).
 
 - **Competition data never enters this repository or the live site.** Not rows, not photos, not derived tables of
   them. The site ships trained model files only. `data/` is ignored for this reason. Demo photos on the live site

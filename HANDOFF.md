@@ -2,15 +2,18 @@
 
 Where Fur stands, and what the next session does. Read this first, then AGENTS.md.
 
-## Next session: run the UAT with the owner
+## Order of work
 
-The owner tests the live site by hand from their phone, following the plan below. The session's job is to:
+Do these in order. Each deploy and each change to live data needs the owner's go-ahead.
 
-1. Walk the owner through each step and record the result in the table (pass, or what happened instead).
-2. Treat a failure as a defect: find the cause in the code, fix it, run `npm test` and `npm run typecheck`, commit, and
-   redeploy only once the owner says to.
-3. When the owner is done, clear the test data (see "Clearing test data") with their go-ahead. The demo appeals come
-   after that, with photos the owner supplies.
+1. **UAT with the owner** (plan below). The owner tests the live site by hand from their phone. Walk them through each
+   step and record the result in the table. A failure is a defect: find the cause, fix it, run `npm test` and
+   `npm run typecheck`, commit, and redeploy once the owner says to.
+2. **Clear the UAT data** from the live site ("Clearing test data"). Confirm `SELECT COUNT(*) FROM photos` returns 0.
+3. **Switch the copy check to GeM pooling** ("GeM switch" below). It must come after step 2: GeM changes every photo
+   vector, so vectors already stored would no longer compare with new ones.
+4. **Post 3–5 demo appeals** with the owner's own or openly licensed photos, never competition photos.
+5. **The rest of the submission** ("Still to do for the submission").
 
 ## UAT plan
 
@@ -52,16 +55,33 @@ What is expected to fail sometimes, and is not a defect:
 - **Plan doc**: "Fur: build plan for PetFinder.my AI Fur Good" (Claude Docs), updated with the final numbers.
 - **Deadline**: submission Feb 28, 2027 23:59 UTC.
 
+## GeM switch
+
+Goal: hold more screenshotted and cropped copies at the same 0.5% of genuine photos held. A scratch experiment found
+GeM pooling (p = 3) ahead of the average pooling shipped now (see "Decisions and findings").
+
+1. In `scripts/build_notebook.py`, give the copy-check vector GeM pooling of the feature map:
+   `f.clamp(min=1e-6).pow(3).mean((2, 3)).pow(1/3)`. Keep the coach heads on average pooling, so the coach's validated
+   numbers stand. The exported model then pools twice from the same feature map: GeM into the whitening and the
+   vector output, average into the score and flag heads.
+2. The whitening, the threshold and the trade-off table are refitted on GeM features by the notebook as written.
+   Say in the notebook's prose that GeM was chosen over average, max and R-MAC pooling, and show the comparison
+   table there, so the choice is in the notebook rather than only in a scratch experiment.
+3. Regenerate and run the notebook (README, "Retrain the models"). Then `npm test` and `npm run typecheck`.
+4. Accept the switch only if, at 0.5% of genuine photos held, screenshots are held more often than 62.2% and crops no
+   less often than 43.4%. If not, keep average pooling and record the result here.
+5. Check it in the browser locally: post the same flow as the UAT, including a reused photo that should be held.
+6. With the owner's go-ahead, and with the live `photos` table empty: `npm run deploy`.
+7. Update the plan doc's copy-check figures and the "Decisions and findings" entry below.
+
 ## Still to do for the submission
 
-- [ ] UAT above, defects fixed
-- [ ] Clear UAT data; post 3–5 demo appeals with the owner's own or openly licensed photos (never competition photos)
 - [ ] Measure the first photo check on a Malaysian mobile connection, or a throttled phone profile
 - [ ] Publish the notebook on Kaggle and attach it under Project Files; check it runs there end to end
 - [ ] Writeup of 1,500 words or less: money path, what is simulated, validation, cost per 1,000 users against funds raised
 - [ ] Demo video, 3 minutes or less: a rescuer posts, a reused photo is held, a donor pays the clinic, the update arrives
 - [ ] Cover image and screenshots for the media gallery
-- [ ] Optional: switch the copy-check pooling to GeM (see below), re-run the notebook, redeploy
+- [ ] Check the Cloudflare prices in the plan doc's cost table against Cloudflare's pricing pages
 
 ## Decisions and findings not obvious from the code
 
@@ -69,7 +89,7 @@ What is expected to fail sometimes, and is not a defect:
   0.85), so no threshold works. Centring and whitening to 256 dimensions, fitted on pets kept out of both the gallery
   and the test, drops that to 0.35. A scratch experiment (not in the notebook) compared pooling at the same 0.5%
   false-hold rate: GeM pooling held more copies than the average pooling shipped (crops 43.8% vs 43.4%, screenshots
-  72.6% vs 62.2%, combined edits 31.2% vs 27.4%); max and R-MAC were worse. Switching to GeM is an open improvement.
+  72.6% vs 62.2%, combined edits 31.2% vs 27.4%); max and R-MAC were worse. The switch is step 3 of the order of work.
 - **True repeats.** The two competitions share photos: 39 of 1,000 "new" photos repeat a gallery photo. They are found
   by vector and confirmed by pHash, then left out when setting the threshold.
 - **Abuse model.** A linear model on the four raw features held ordinary donors, for example a second gift to a new
