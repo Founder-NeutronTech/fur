@@ -55,7 +55,15 @@ uv pip install --python .venv/bin/python pandas numpy scikit-learn torch torchvi
   pillow imagehash matplotlib nbformat nbclient ipykernel
 ```
 
-Run `notebook/fur-models.ipynb` from the `notebook/` folder. It writes `public/models/` and the parity files in
+The notebook's cells are written by `scripts/build_notebook.py`: change them there, never in the notebook. Then
+regenerate and run it from the `notebook/` folder:
+
+```sh
+.venv/bin/python scripts/build_notebook.py notebook/fur-models.ipynb
+(cd notebook && ../.venv/bin/jupyter execute --inplace fur-models.ipynb)
+```
+
+The run takes about 6 minutes on an M-series Mac. It writes `public/models/` and the parity files in
 `scripts/`; run `npm test` afterwards. On Kaggle the notebook finds the data under `/kaggle/input` and writes to
 `/kaggle/working`.
 
